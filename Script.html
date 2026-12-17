@@ -1,0 +1,81 @@
+// script.js - adds interactivity to the portfolio
+
+// ----- 1. Mobile menu: open and close -----
+const toggle = document.querySelector(".nav-toggle");
+const menu = document.querySelector("#nav-menu");
+
+function setMenu(isOpen) {
+  menu.classList.toggle("open", isOpen);
+  toggle.setAttribute("aria-expanded", isOpen);
+  toggle.setAttribute("aria-label", isOpen ? "Close menu" : "Open menu");
+}
+
+toggle.addEventListener("click", () => {
+  setMenu(!menu.classList.contains("open"));
+});
+
+// Close the menu after a link is clicked, or when Escape is pressed
+menu.addEventListener("click", (event) => {
+  if (event.target.tagName === "A") setMenu(false);
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") setMenu(false);
+});
+
+// ----- 2. Highlight the menu link of the section on screen -----
+const sections = document.querySelectorAll("main section");
+const navLinks = document.querySelectorAll(".nav-menu a");
+
+const sectionWatcher = new IntersectionObserver((entries) => {
+  entries.forEach((entry) => {
+    if (!entry.isIntersecting) return;
+    navLinks.forEach((link) => {
+      link.classList.toggle("active", link.getAttribute("href") === "#" + entry.target.id);
+    });
+  });
+}, { rootMargin: "-40% 0px -55% 0px" }); // only watch a thin band near the middle
+
+sections.forEach((section) => sectionWatcher.observe(section));
+
+// ----- 3. Animate cards when they scroll into view -----
+const cardWatcher = new IntersectionObserver((entries) => {
+  entries.forEach((entry) => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add("visible");
+      cardWatcher.unobserve(entry.target); // animate only once
+    }
+  });
+});
+
+document.querySelectorAll(".reveal").forEach((card) => cardWatcher.observe(card));
+
+// ----- 4. Contact form -----
+// There is no server, so the form opens the visitor's email app
+// with the message already filled in. This is free.
+const MY_EMAIL = "yourname@example.com"; // CHANGE to your email
+const form = document.querySelector("#contact-form");
+const status = document.querySelector("#form-status");
+
+form.addEventListener("submit", (event) => {
+  event.preventDefault(); // stop the page from reloading
+
+  // The browser has already checked "required" and the email format.
+  const name = form.elements["name"].value.trim();
+  const email = form.elements["email"].value.trim();
+  const subject = form.elements["subject"].value.trim();
+  const message = form.elements["message"].value.trim();
+
+  if (!name || !subject || !message) {
+    status.textContent = "Please fill in every field (spaces alone do not count).";
+    return;
+  }
+
+  const body = `${message}\n\nFrom: ${name} (${email})`;
+  window.location.href =
+    `mailto:${MY_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+  status.textContent = "Opening your email app. Press Send there to deliver the message.";
+});
+
+// ----- 5. Show the current year in the footer -----
+document.querySelector("#year").textContent = new Date().getFullYear();
